@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+import '../core/constants/app_sizes.dart';
+import '../core/constants/app_spacing.dart';
+import '../core/constants/app_strings.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
 
@@ -12,21 +16,23 @@ class MoodTrackerScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: const SingleChildScrollView(
-              padding: EdgeInsets.symmetric(vertical: 32),
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.maxContentWidth,
+            ),
+            child: SingleChildScrollView(
+              padding: AppSpacing.screenPaddingVertical,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24),
+                  const Padding(
+                    padding: AppSpacing.screenPaddingHorizontal,
                     child: _Header(),
                   ),
-                  SizedBox(height: 40),
-                  MoodPicker(),
-                  SizedBox(height: 56),
-                  MoodTimeline(),
-                  SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.sectionLarge),
+                  const MoodPicker(),
+                  const SizedBox(height: AppSpacing.sectionXLarge),
+                  const MoodTimeline(),
+                  const SizedBox(height: AppSpacing.xxxl),
                 ],
               ),
             ),
@@ -42,25 +48,27 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Mood Tracker',
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
+          AppStrings.screenTitle,
+          style: theme.textTheme.displaySmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: AppSizes.letterSpacingTitle,
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         Text(
-          'A quick daily check-in, drawn by hand on canvas.',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.7),
-              ),
+          AppStrings.screenSubtitle,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: AppColors.withAlphaFactor(
+              theme.colorScheme.onSurface,
+              AppColors.opacitySubtle,
+            ),
+          ),
         ),
       ],
     );

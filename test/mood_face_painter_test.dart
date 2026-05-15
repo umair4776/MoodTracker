@@ -1,8 +1,10 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mood_tracker_assessment/cubit/mood_tracker_cubit.dart';
+import 'package:mood_tracker_assessment/cubit/mood_tracker_state.dart';
 import 'package:mood_tracker_assessment/models/mood_type.dart';
 import 'package:mood_tracker_assessment/painters/mood_face_painter.dart';
-import 'package:mood_tracker_assessment/providers/mood_tracker_provider.dart';
 import 'package:mood_tracker_assessment/widgets/mood_face.dart';
 
 void main() {
@@ -14,15 +16,18 @@ void main() {
     expect(happy.shouldRepaint(happy), isFalse);
   });
 
-  test('MoodTrackerProvider keeps only seven entries', () {
-    final provider = MoodTrackerProvider();
-
-    for (var i = 0; i < 10; i++) {
-      provider.logMood(MoodType.neutral);
-    }
-
-    expect(provider.entries.length, MoodTrackerProvider.maxEntries);
-  });
+  blocTest<MoodTrackerCubit, MoodTrackerState>(
+    'MoodTrackerCubit keeps only seven entries',
+    build: MoodTrackerCubit.new,
+    act: (cubit) {
+      for (var i = 0; i < 10; i++) {
+        cubit.logMood(MoodType.neutral);
+      }
+    },
+    verify: (cubit) {
+      expect(cubit.state.entries.length, MoodTrackerState.maxEntries);
+    },
+  );
 
   testWidgets('MoodFace renders without exceptions', (tester) async {
     await tester.pumpWidget(

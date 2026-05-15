@@ -2,14 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
 import '../models/mood_type.dart';
 
 /// Draws mood expressions with [Canvas] primitives only (no images/icons).
 class MoodFacePainter extends CustomPainter {
   MoodFacePainter({
     required this.mood,
-    this.faceColor = const Color(0xFFFFE082),
-    this.featureColor = const Color(0xFF37474F),
+    this.faceColor = AppColors.faceFill,
+    this.featureColor = AppColors.faceFeature,
     this.highlight = 1,
   });
 
@@ -36,7 +37,10 @@ class MoodFacePainter extends CustomPainter {
     canvas.drawCircle(center, radius, paint);
 
     final stroke = Paint()
-      ..color = featureColor.withValues(alpha: 0.25)
+      ..color = AppColors.withAlphaFactor(
+        featureColor,
+        AppColors.faceOutlineAlpha,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = radius * 0.06;
     canvas.drawCircle(center, radius, stroke);
@@ -166,9 +170,8 @@ class MoodFacePainter extends CustomPainter {
         );
         canvas.drawArc(rect, math.pi * 1.12, math.pi * 0.76, false, mouthPaint);
 
-        // Small tear drop for extra visual distinction.
         final tearPaint = Paint()
-          ..color = const Color(0xFF64B5F6)
+          ..color = AppColors.sadTear
           ..style = PaintingStyle.fill;
         final tearPath = Path()
           ..moveTo(center.dx + radius * 0.42, center.dy + radius * 0.05)

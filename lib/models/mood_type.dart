@@ -1,29 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+import '../core/constants/app_strings.dart';
+
 enum MoodType {
   happy,
   neutral,
   sad;
 
-  String get label {
-    switch (this) {
-      case MoodType.happy:
-        return 'Happy';
-      case MoodType.neutral:
-        return 'Neutral';
-      case MoodType.sad:
-        return 'Sad';
-    }
-  }
+  String get label => AppStrings.moodLabel(this);
 
-  Color get accentColor {
-    switch (this) {
-      case MoodType.happy:
-        return const Color(0xFF4CAF50);
-      case MoodType.neutral:
-        return const Color(0xFF78909C);
-      case MoodType.sad:
-        return const Color(0xFF5C6BC0);
-    }
-  }
+  Color get accentColor => AppColors.accentFor(this);
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'providers/mood_tracker_provider.dart';
+import 'core/constants/app_strings.dart';
+import 'core/theme/app_theme.dart';
+import 'cubit/mood_tracker_cubit.dart';
 import 'screens/mood_tracker_screen.dart';
 
 class MoodTrackerApp extends StatelessWidget {
@@ -9,19 +11,12 @@ class MoodTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => MoodTrackerProvider(),
+    return BlocProvider(
+      create: (_) => MoodTrackerCubit(),
       child: MaterialApp(
-        title: 'Mood Tracker',
+        title: AppStrings.appTitle,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF5C6BC0),
-            brightness: Brightness.light,
-          ),
-          useMaterial3: true,
-          fontFamily: 'Roboto',
-        ),
+        theme: AppTheme.light,
         home: const MoodTrackerScreen(),
       ),
     );

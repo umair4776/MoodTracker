@@ -7,7 +7,8 @@ A single-screen Flutter web mood tracker. Tap a hand-drawn face to log how you f
 - **CustomPainter faces** — Happy, neutral, and sad expressions built with `drawCircle`, `drawArc`, `drawLine`, and `drawPath` (no images, emoji, or icon fonts).
 - **Timeline** — Horizontal scroll of the seven most recent entries, each showing date, time, drawn face, and mood accent color.
 - **Animations** — Elastic scale/bounce when logging or tapping a past entry.
-- **State management** — [Provider](https://pub.dev/packages/provider) + `ChangeNotifier` (`MoodTrackerProvider`).
+- **State management** — [flutter_bloc](https://pub.dev/packages/flutter_bloc) `Cubit` (`MoodTrackerCubit` + `MoodTrackerState`).
+- **Constants** — `AppColors`, `AppSpacing`, `AppSizes`, `AppStrings` (no hardcoded UI values in widgets).
 
 ## Run locally
 
@@ -15,6 +16,8 @@ A single-screen Flutter web mood tracker. Tap a hand-drawn face to log how you f
 flutter pub get
 flutter run -d chrome
 ```
+
+**iOS simulator error?** See [docs/IOS_SIMULATOR_FIX.md](docs/IOS_SIMULATOR_FIX.md) (`AssetCatalogSimulatorAgent` is an Xcode/simulator issue, not app code).
 
 ## Build for web
 
@@ -49,7 +52,8 @@ lib/
   app.dart
   models/          # MoodType, MoodEntry
   painters/        # MoodFacePainter (CustomPainter)
-  providers/       # MoodTrackerProvider
+  core/constants/  # AppColors, AppSpacing, AppSizes, AppStrings
+  cubit/           # MoodTrackerCubit + MoodTrackerState
   screens/         # MoodTrackerScreen
   widgets/         # MoodPicker, MoodTimeline, MoodFace
 ```
@@ -58,7 +62,7 @@ lib/
 
 When recording your Loom (&lt; 5 min), cover:
 
-1. **State management** — `MoodTrackerProvider` holds entries (max 7), exposes `logMood`, `replayEntryAnimation`, and `clearAnimation`; UI listens via `context.watch` / `Provider`.
+1. **State management** — `MoodTrackerCubit` holds entries (max 7), exposes `logMood`, `replayEntryAnimation`, and `clearAnimation`; UI uses `BlocProvider` / `BlocConsumer`.
 2. **CustomPainter** — `lib/painters/mood_face_painter.dart` — how each mood varies eyebrows, mouth arcs, and the sad tear path.
 3. **One improvement** — e.g. persist entries with `shared_preferences` or Hive, add weekly insights chart, or extract animation into a dedicated controller per card.
 

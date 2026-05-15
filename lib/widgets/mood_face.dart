@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_colors.dart';
+import '../core/constants/app_sizes.dart';
 import '../models/mood_type.dart';
 import '../painters/mood_face_painter.dart';
 
@@ -7,7 +9,7 @@ class MoodFace extends StatelessWidget {
   const MoodFace({
     super.key,
     required this.mood,
-    this.size = 72,
+    this.size = AppSizes.moodFaceDefault,
     this.highlight = 1,
     this.faceColor,
     this.featureColor,
@@ -28,8 +30,8 @@ class MoodFace extends StatelessWidget {
         painter: MoodFacePainter(
           mood: mood,
           highlight: highlight,
-          faceColor: faceColor ?? const Color(0xFFFFE082),
-          featureColor: featureColor ?? const Color(0xFF37474F),
+          faceColor: faceColor ?? AppColors.faceFill,
+          featureColor: featureColor ?? AppColors.faceFeature,
         ),
       ),
     );

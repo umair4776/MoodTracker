@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../providers/mood_tracker_provider.dart';
+import '../core/constants/app_colors.dart';
+import '../core/constants/app_durations.dart';
+import '../core/constants/app_sizes.dart';
+import '../core/constants/app_spacing.dart';
+import '../core/constants/app_strings.dart';
+import '../cubit/mood_tracker_cubit.dart';
+import '../cubit/mood_tracker_state.dart';
 import 'timeline_entry_card.dart';
 
 class MoodTimeline extends StatefulWidget {
@@ -22,7 +28,7 @@ class _MoodTimelineState extends State<MoodTimeline>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: AppDurations.timelineBounce,
     );
     _animation = CurvedAnimation(
       parent: _controller,
@@ -34,7 +40,7 @@ class _MoodTimelineState extends State<MoodTimeline>
   void _onAnimationStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed || !mounted) return;
     _lastTriggeredId = null;
-    context.read<MoodTrackerProvider>().clearAnimation();
+    context.read<MoodTrackerCubit>().clearAnimation();
     _controller.reset();
   }
 
@@ -55,87 +61,90 @@ class _MoodTimelineState extends State<MoodTimeline>
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<MoodTrackerProvider>();
-    final entries = provider.entries;
-    final animatingId = provider.animatingEntryId;
+    final theme = Theme.of(context);
 
-    if (animatingId != null && animatingId != _lastTriggeredId) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (provider.animatingEntryId == animatingId) {
+    return BlocConsumer<MoodTrackerCubit, MoodTrackerState>(
+      listener: (context, state) {
+        final animatingId = state.animatingEntryId;
+        if (animatingId != null && animatingId != _lastTriggeredId) {
           _playAnimationFor(animatingId);
         }
-      });
-    }
+      },
+      builder: (context, state) {
+        final entries = state.entries;
+        final animatingId = state.animatingEntryId;
+        final cubit = context.read<MoodTrackerCubit>();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            children: [
-              Text(
-                'Recent moods',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: AppSpacing.screenPaddingHorizontal,
+              child: Row(
+                children: [
+                  Text(
+                    AppStrings.timelineTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${entries.length}/7',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    padding: AppSpacing.countBadgePadding,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.countBadgeRadius),
+                    ),
+                    child: Text(
+                      AppStrings.timelineCountLabel(entries.length),
+                      style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: AppSpacing.screenPaddingHorizontal,
+              child: Text(
+                entries.isEmpty
+                    ? AppStrings.timelineHintEmpty
+                    : AppStrings.timelineHintPopulated,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.withAlphaFactor(
+                    theme.colorScheme.onSurface,
+                    AppColors.opacityMuted,
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
-            entries.isEmpty
-                ? 'Your last seven check-ins will appear here.'
-                : 'Tap an entry to replay its animation.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.65),
-                ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 210,
-          child: entries.isEmpty
-              ? const _EmptyTimeline()
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return TimelineEntryCard(
-                      entry: entry,
-                      isAnimating: animatingId == entry.id,
-                      animation: _animation,
-                      onTap: () =>
-                          provider.replayEntryAnimation(entry.id),
-                    );
-                  },
-                ),
-        ),
-      ],
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(
+              height: AppSizes.timelineHeight,
+              child: entries.isEmpty
+                  ? const _EmptyTimeline()
+                  : ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: AppSpacing.timelineListPadding,
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        return TimelineEntryCard(
+                          entry: entry,
+                          isAnimating: animatingId == entry.id,
+                          animation: _animation,
+                          onTap: () =>
+                              cubit.replayEntryAnimation(entry.id),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -145,25 +154,31 @@ class _EmptyTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.all(24),
+        margin: AppSpacing.emptyTimelineMargin,
+        padding: AppSpacing.emptyTimelinePadding,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius:
+              BorderRadius.circular(AppSpacing.emptyTimelineRadius),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+            color: AppColors.withAlphaFactor(
+              theme.colorScheme.outline,
+              AppColors.opacityOutline,
+            ),
           ),
         ),
         child: Text(
-          'No moods logged yet — pick a face above to start.',
+          AppStrings.timelineEmptyMessage,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.7),
-              ),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: AppColors.withAlphaFactor(
+              theme.colorScheme.onSurface,
+              AppColors.opacitySubtle,
+            ),
+          ),
         ),
       ),
     );

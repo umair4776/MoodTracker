@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../core/constants/app_colors.dart';
+import '../core/constants/app_sizes.dart';
+import '../core/constants/app_spacing.dart';
+import '../core/constants/app_strings.dart';
 import '../models/mood_entry.dart';
 import 'mood_face.dart';
 
@@ -20,9 +24,12 @@ class TimelineEntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final accent = entry.mood.accentColor;
-    final dateLabel = DateFormat('MMM d').format(entry.loggedAt);
-    final timeLabel = DateFormat('h:mm a').format(entry.loggedAt);
+    final dateLabel =
+        DateFormat(AppStrings.dateFormatPattern).format(entry.loggedAt);
+    final timeLabel =
+        DateFormat(AppStrings.timeFormatPattern).format(entry.loggedAt);
 
     return GestureDetector(
       onTap: onTap,
@@ -30,31 +37,43 @@ class TimelineEntryCard extends StatelessWidget {
         animation: animation,
         builder: (context, _) {
           final t = isAnimating ? animation.value : 0.0;
-          final scale = 1 + t * 0.14;
-          final bounce = -t * 8;
-          final glow = t * 0.35;
+          final scale = 1 + t * AppSizes.animationScaleFactor;
+          final bounce = -t * AppSizes.animationBounceFactor;
+          final glow = t * AppSizes.animationGlowFactor;
 
           return Transform.translate(
             offset: Offset(0, bounce),
             child: Transform.scale(
               scale: scale,
               child: Container(
-                width: 132,
-                margin: const EdgeInsets.only(right: 14),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                width: AppSizes.timelineCardWidth,
+                margin: const EdgeInsets.only(right: AppSpacing.xl),
+                padding: AppSpacing.timelineCardPadding,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  color: theme.colorScheme.surface,
+                  borderRadius:
+                      BorderRadius.circular(AppSpacing.timelineCardRadius),
                   border: Border.all(
-                    color: accent.withValues(alpha: isAnimating ? 0.95 : 0.55),
-                    width: isAnimating ? 3 : 2,
+                    color: AppColors.withAlphaFactor(
+                      accent,
+                      isAnimating
+                          ? AppColors.timelineBorderAnimating
+                          : AppColors.timelineBorderIdle,
+                    ),
+                    width: isAnimating
+                        ? AppSpacing.borderThick
+                        : AppSpacing.borderThin,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: accent.withValues(alpha: 0.12 + glow),
-                      blurRadius: isAnimating ? 18 : 10,
-                      offset: const Offset(0, 6),
+                      color: AppColors.withAlphaFactor(
+                        accent,
+                        AppColors.timelineShadowBase + glow,
+                      ),
+                      blurRadius: isAnimating
+                          ? AppSizes.timelineShadowBlurAnimating
+                          : AppSizes.timelineShadowBlurIdle,
+                      offset: const Offset(0, AppSpacing.shadowOffsetY),
                     ),
                   ],
                 ),
@@ -62,35 +81,35 @@ class TimelineEntryCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 6,
-                      height: 36,
+                      width: AppSizes.accentBarWidth,
+                      height: AppSizes.accentBarHeight,
                       decoration: BoxDecoration(
                         color: accent,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.accentBarRadius),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.md),
                     MoodFace(
                       mood: entry.mood,
-                      size: 64,
-                      highlight: 1 + t * 0.15,
+                      size: AppSizes.moodFaceTimeline,
+                      highlight: 1 + t * AppSizes.animationHighlightFactor,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       dateLabel,
-                      style:
-                          Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       timeLabel,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.6),
-                          ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.withAlphaFactor(
+                          theme.colorScheme.onSurface,
+                          AppColors.opacityTimeLabel,
+                        ),
+                      ),
                     ),
                   ],
                 ),
