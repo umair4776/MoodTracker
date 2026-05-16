@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local / accidental duplicates
+MoodTracker/
+ios/lib/
+ios/test/
+ios/pubspec.yaml
+ios/pubspec.lock

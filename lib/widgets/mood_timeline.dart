@@ -7,6 +7,7 @@ import '../core/constants/app_sizes.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/constants/app_strings.dart';
 import '../cubit/mood_tracker_cubit.dart';
+import '../core/widgets/app_text.dart';
 import '../cubit/mood_tracker_state.dart';
 import 'timeline_entry_card.dart';
 
@@ -75,74 +76,79 @@ class _MoodTimelineState extends State<MoodTimeline>
         final animatingId = state.animatingEntryId;
         final cubit = context.read<MoodTrackerCubit>();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: AppSpacing.screenPaddingHorizontal,
-              child: Row(
-                children: [
-                  Text(
-                    AppStrings.timelineTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Container(
-                    padding: AppSpacing.countBadgePadding,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.countBadgeRadius),
-                    ),
-                    child: Text(
-                      AppStrings.timelineCountLabel(entries.length),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.xxl,
+              bottom: AppSpacing.xxl,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Padding(
-              padding: AppSpacing.screenPaddingHorizontal,
-              child: Text(
-                entries.isEmpty
-                    ? AppStrings.timelineHintEmpty
-                    : AppStrings.timelineHintPopulated,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.withAlphaFactor(
-                    theme.colorScheme.onSurface,
-                    AppColors.opacityMuted,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: AppSpacing.screenPaddingHorizontal,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.history_rounded,
+                        size: 22,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      AppText.title(AppStrings.timelineTitle),
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: AppSpacing.countBadgePadding,
+                        decoration: BoxDecoration(
+                          color: AppColors.withAlphaFactor(
+                            theme.colorScheme.primary,
+                            0.12,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.countBadgeRadius,
+                          ),
+                        ),
+                        child: AppText.badge(
+                          AppStrings.timelineCountLabel(entries.length),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.sm),
+                Padding(
+                  padding: AppSpacing.screenPaddingHorizontal,
+                  child: AppText.description(
+                    entries.isEmpty
+                        ? AppStrings.timelineHintEmpty
+                        : AppStrings.timelineHintPopulated,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                SizedBox(
+                  height: AppSizes.timelineViewportHeight,
+                  child: entries.isEmpty
+                      ? const _EmptyTimeline()
+                      : ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
+                          padding: AppSpacing.timelineListPadding,
+                          itemCount: entries.length,
+                          itemBuilder: (context, index) {
+                            final entry = entries[index];
+                            return TimelineEntryCard(
+                              entry: entry,
+                              isAnimating: animatingId == entry.id,
+                              animation: _animation,
+                              onTap: () =>
+                                  cubit.replayEntryAnimation(entry.id),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            SizedBox(
-              height: AppSizes.timelineHeight,
-              child: entries.isEmpty
-                  ? const _EmptyTimeline()
-                  : ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      padding: AppSpacing.timelineListPadding,
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-                        return TimelineEntryCard(
-                          entry: entry,
-                          isAnimating: animatingId == entry.id,
-                          animation: _animation,
-                          onTap: () =>
-                              cubit.replayEntryAnimation(entry.id),
-                        );
-                      },
-                    ),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -161,24 +167,22 @@ class _EmptyTimeline extends StatelessWidget {
         margin: AppSpacing.emptyTimelineMargin,
         padding: AppSpacing.emptyTimelinePadding,
         decoration: BoxDecoration(
+          color: AppColors.withAlphaFactor(
+            theme.colorScheme.primary,
+            0.04,
+          ),
           borderRadius:
               BorderRadius.circular(AppSpacing.emptyTimelineRadius),
           border: Border.all(
             color: AppColors.withAlphaFactor(
-              theme.colorScheme.outline,
+              theme.colorScheme.primary,
               AppColors.opacityOutline,
             ),
           ),
         ),
-        child: Text(
+        child: AppText.body(
           AppStrings.timelineEmptyMessage,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: AppColors.withAlphaFactor(
-              theme.colorScheme.onSurface,
-              AppColors.opacitySubtle,
-            ),
-          ),
         ),
       ),
     );

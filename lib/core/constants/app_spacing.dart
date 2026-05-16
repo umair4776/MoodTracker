@@ -25,6 +25,7 @@ abstract final class AppSpacing {
 
   static const double sectionCardRadius = 24;
   static const double sectionCardElevation = 6;
+  static const double timelineCardIdleElevation = 2;
 
   static const EdgeInsets screenContentPadding = EdgeInsets.fromLTRB(
     screenHorizontal,
@@ -38,14 +39,20 @@ abstract final class AppSpacing {
       EdgeInsets.symmetric(vertical: screenVertical);
   static const EdgeInsets screenPaddingHorizontal =
       EdgeInsets.symmetric(horizontal: screenHorizontal);
-  static const EdgeInsets timelineListPadding =
-      EdgeInsets.symmetric(horizontal: screenHorizontal);
+  static const EdgeInsets timelineListPadding = EdgeInsets.symmetric(
+    horizontal: screenHorizontal,
+    vertical: lg,
+  );
+  static const EdgeInsets timelineItemPadding = EdgeInsets.symmetric(
+    horizontal: sm,
+    vertical: md,
+  );
   static const EdgeInsets emptyTimelineMargin =
       EdgeInsets.symmetric(horizontal: screenHorizontal);
   static const EdgeInsets emptyTimelinePadding = EdgeInsets.all(xxxl);
   static const EdgeInsets countBadgePadding =
       EdgeInsets.symmetric(horizontal: md, vertical: xxs);
-  static const EdgeInsets pickerButtonPadding = EdgeInsets.all(xxl);
+  static const EdgeInsets pickerButtonPadding = EdgeInsets.all(lg);
   static const EdgeInsets timelineCardPadding =
       EdgeInsets.symmetric(horizontal: lg, vertical: xl);
   static const EdgeInsets moodPickerItemPadding =

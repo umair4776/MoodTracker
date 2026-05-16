@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants/app_colors.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/constants/app_strings.dart';
+import '../core/widgets/app_text.dart';
 import '../widgets/app_background.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
@@ -12,11 +12,9 @@ class MoodTrackerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.appBarTitle),
+        title: const AppText.appBar(AppStrings.appBarTitle),
         centerTitle: true,
       ),
       body: AppBackground(
@@ -30,16 +28,9 @@ class MoodTrackerScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  AppText.body(
                     AppStrings.screenSubtitle,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppColors.withAlphaFactor(
-                        theme.colorScheme.onSurface,
-                        AppColors.opacitySubtle,
-                      ),
-                      height: 1.4,
-                    ),
                   ),
                   const SizedBox(height: AppSpacing.sectionLarge),
                   const MoodPicker(),

@@ -5,6 +5,7 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_sizes.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/constants/app_strings.dart';
+import '../core/widgets/app_text.dart';
 import '../models/mood_entry.dart';
 import 'mood_face.dart';
 
@@ -31,92 +32,96 @@ class TimelineEntryCard extends StatelessWidget {
     final timeLabel =
         DateFormat(AppStrings.timeFormatPattern).format(entry.loggedAt);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, _) {
-          final t = isAnimating ? animation.value : 0.0;
-          final scale = 1 + t * AppSizes.animationScaleFactor;
-          final bounce = -t * AppSizes.animationBounceFactor;
-          final glow = t * AppSizes.animationGlowFactor;
+    return Padding(
+      padding: AppSpacing.timelineItemPadding,
+      child: InkWell(
+        onTap: onTap,
+        child: AnimatedBuilder(
+          animation: animation,
+          builder: (context, _) {
+            final t = isAnimating ? animation.value : 0.0;
+            final scale = 1 + t * AppSizes.animationScaleFactor;
+            final lift = -t * AppSizes.animationBounceFactor;
+            final faceSize = isAnimating
+                ? AppSizes.moodFaceTimeline +
+                    t *
+                        (AppSizes.moodFaceTimelineAnimating -
+                            AppSizes.moodFaceTimeline)
+                : AppSizes.moodFaceTimeline;
 
-          return Transform.translate(
-            offset: Offset(0, bounce),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                width: AppSizes.timelineCardWidth,
-                margin: const EdgeInsets.only(right: AppSpacing.xl),
-                padding: AppSpacing.timelineCardPadding,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
+            return Transform.translate(
+              offset: Offset(0, lift),
+              child: Transform.scale(
+                scale: scale,
+                alignment: Alignment.center,
+                child: Material(
+                  elevation: isAnimating
+                      ? AppSizes.timelineAnimatingElevation * t
+                      : AppSpacing.timelineCardIdleElevation,
+                  shadowColor: AppColors.withAlphaFactor(accent, 0.45),
                   borderRadius:
                       BorderRadius.circular(AppSpacing.timelineCardRadius),
-                  border: Border.all(
-                    color: AppColors.withAlphaFactor(
-                      accent,
-                      isAnimating
-                          ? AppColors.timelineBorderAnimating
-                          : AppColors.timelineBorderIdle,
-                    ),
-                    width: isAnimating
-                        ? AppSpacing.borderThick
-                        : AppSpacing.borderThin,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.withAlphaFactor(
-                        accent,
-                        AppColors.timelineShadowBase + glow,
+                  color: theme.colorScheme.surface,
+                  child: Container(
+                    width: AppSizes.timelineCardWidth,
+                    padding: AppSpacing.timelineCardPadding,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.timelineCardRadius,
                       ),
-                      blurRadius: isAnimating
-                          ? AppSizes.timelineShadowBlurAnimating
-                          : AppSizes.timelineShadowBlurIdle,
-                      offset: const Offset(0, AppSpacing.shadowOffsetY),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: AppSizes.accentBarWidth,
-                      height: AppSizes.accentBarHeight,
-                      decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.accentBarRadius),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    MoodFace(
-                      mood: entry.mood,
-                      size: AppSizes.moodFaceTimeline,
-                      highlight: 1 + t * AppSizes.animationHighlightFactor,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      dateLabel,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      timeLabel,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      border: Border.all(
                         color: AppColors.withAlphaFactor(
-                          theme.colorScheme.onSurface,
-                          AppColors.opacityTimeLabel,
+                          accent,
+                          isAnimating
+                              ? AppColors.timelineBorderAnimating
+                              : AppColors.timelineBorderIdle,
                         ),
+                        width: isAnimating
+                            ? AppSpacing.borderThick
+                            : AppSpacing.borderThin,
                       ),
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: AppSizes.accentBarWidth,
+                          height: AppSizes.accentBarHeight,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.accentBarRadius,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          height: AppSizes.timelineFaceSlotHeight,
+                          child: Center(
+                            child: MoodFace(
+                              mood: entry.mood,
+                              size: faceSize,
+                              highlight:
+                                  1 + t * AppSizes.animationHighlightFactor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppText.label(
+                          dateLabel,
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        AppText.caption(timeLabel),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
