@@ -21,6 +21,18 @@ abstract final class AppSpacing {
   static const double screenHorizontal = xxxl;
   static const double screenVertical = section;
   static const double maxContentWidth = 900;
+  static const double appBarScrolledElevation = 4;
+
+  static const double sectionCardRadius = 24;
+  static const double sectionCardElevation = 6;
+
+  static const EdgeInsets screenContentPadding = EdgeInsets.fromLTRB(
+    screenHorizontal,
+    lg,
+    screenHorizontal,
+    section,
+  );
+  static const EdgeInsets sectionCardPadding = EdgeInsets.all(xxl);
 
   static const EdgeInsets screenPaddingVertical =
       EdgeInsets.symmetric(vertical: screenVertical);

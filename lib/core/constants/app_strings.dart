@@ -5,6 +5,7 @@ abstract final class AppStrings {
   AppStrings._();
 
   static const String appTitle = 'Mood Tracker';
+  static const String appBarTitle = 'Mood Tracker';
 
   static const String screenTitle = 'Mood Tracker';
   static const String screenSubtitle =

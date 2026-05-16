@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
-import '../core/constants/app_sizes.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/constants/app_strings.dart';
+import '../widgets/app_background.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
 
@@ -12,21 +12,34 @@ class MoodTrackerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      body: SafeArea(
+      appBar: AppBar(
+        title: const Text(AppStrings.appBarTitle),
+        centerTitle: true,
+      ),
+      body: AppBackground(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: AppSpacing.maxContentWidth,
             ),
             child: SingleChildScrollView(
-              padding: AppSpacing.screenPaddingVertical,
+              padding: AppSpacing.screenContentPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Padding(
-                    padding: AppSpacing.screenPaddingHorizontal,
-                    child: _Header(),
+                  Text(
+                    AppStrings.screenSubtitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: AppColors.withAlphaFactor(
+                        theme.colorScheme.onSurface,
+                        AppColors.opacitySubtle,
+                      ),
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sectionLarge),
                   const MoodPicker(),
@@ -39,38 +52,6 @@ class MoodTrackerScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppStrings.screenTitle,
-          style: theme.textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: AppSizes.letterSpacingTitle,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          AppStrings.screenSubtitle,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: AppColors.withAlphaFactor(
-              theme.colorScheme.onSurface,
-              AppColors.opacitySubtle,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
