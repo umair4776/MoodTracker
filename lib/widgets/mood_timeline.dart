@@ -131,7 +131,6 @@ class _MoodTimelineState extends State<MoodTimeline>
                       ? const _EmptyTimeline()
                       : ListView.builder(
                           scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
                           padding: AppSpacing.timelineListPadding,
                           itemCount: entries.length,
                           itemBuilder: (context, index) {

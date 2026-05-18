@@ -34,34 +34,37 @@ class TimelineEntryCard extends StatelessWidget {
 
     return Padding(
       padding: AppSpacing.timelineItemPadding,
-      child: InkWell(
-        onTap: onTap,
-        child: AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            final t = isAnimating ? animation.value : 0.0;
-            final scale = 1 + t * AppSizes.animationScaleFactor;
-            final lift = -t * AppSizes.animationBounceFactor;
-            final faceSize = isAnimating
-                ? AppSizes.moodFaceTimeline +
-                    t *
-                        (AppSizes.moodFaceTimelineAnimating -
-                            AppSizes.moodFaceTimeline)
-                : AppSizes.moodFaceTimeline;
-
-            return Transform.translate(
-              offset: Offset(0, lift),
-              child: Transform.scale(
-                scale: scale,
-                alignment: Alignment.center,
-                child: Material(
-                  elevation: isAnimating
-                      ? AppSizes.timelineAnimatingElevation * t
-                      : AppSpacing.timelineCardIdleElevation,
-                  shadowColor: AppColors.withAlphaFactor(accent, 0.45),
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, _) {
+          final t = isAnimating ? animation.value : 0.0;
+          final scale = 1 + t * AppSizes.animationScaleFactor;
+          final lift = -t * AppSizes.animationBounceFactor;
+          final faceSize = isAnimating
+              ? AppSizes.moodFaceTimeline +
+                  t *
+                      (AppSizes.moodFaceTimelineAnimating -
+                          AppSizes.moodFaceTimeline)
+              : AppSizes.moodFaceTimeline;
+          return Transform.translate(
+            offset: Offset(0, lift),
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.center,
+              child: Material(
+                color: theme.colorScheme.surface,
+                shadowColor: AppColors.withAlphaFactor(accent, 0.45),
+                borderRadius:
+                BorderRadius.circular(AppSpacing.timelineCardRadius),
+                elevation: isAnimating
+                    ? AppSizes.timelineAnimatingElevation * t
+                    : AppSpacing.timelineCardIdleElevation,
+                child: InkWell(
+                  onTap: onTap,
                   borderRadius:
-                      BorderRadius.circular(AppSpacing.timelineCardRadius),
-                  color: theme.colorScheme.surface,
+                  BorderRadius.circular(AppSpacing.timelineCardRadius),
+                  splashColor: AppColors.withAlphaFactor(accent, 0.2),
+                  highlightColor: AppColors.withAlphaFactor(accent, 0.1),
                   child: Container(
                     width: AppSizes.timelineCardWidth,
                     padding: AppSpacing.timelineCardPadding,
@@ -119,9 +122,9 @@ class TimelineEntryCard extends StatelessWidget {
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
